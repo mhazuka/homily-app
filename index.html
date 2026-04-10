@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Homily Search</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@400;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-left">
+      <span class="header-ornament">✦ &nbsp; ✦ &nbsp; ✦</span>
+      <h1>Fr. Mike Homily Series</h1>
+    </div>
+    <div class="header-toolbar">
+      <button class="toolbar-btn toolbar-btn-primary" id="addHomilyBtn">+ Add Homily</button>
+      <div class="toolbar-divider"></div>
+      <button class="toolbar-btn" id="exportBtn" title="Save a backup of your notes &amp; favorites">Save</button>
+      <button class="toolbar-btn" id="importBtn" title="Restore notes &amp; favorites from a backup">Load</button>
+    </div>
+  </div>
+</header>
+
+<div id="loading-banner">
+  <span class="spinner"></span><span id="loading-msg">Loading…</span>
+</div>
+<div id="error-banner"></div>
+<div id="toast"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     ADD HOMILY MODAL
+════════════════════════════════════════════════════════════════ -->
+<div id="modal-overlay" class="modal-overlay" style="display:none">
+  <div class="modal">
+
+    <div class="modal-header">
+      <h2 class="modal-title">Add Homily</h2>
+      <button class="modal-close" id="modalCloseBtn" title="Cancel">✕</button>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- Transcript file drop zone -->
+      <div class="form-group">
+        <label class="form-label">Transcript File <span class="form-required">*</span></label>
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-zone-idle" id="dropZoneIdle">
+            <span class="drop-zone-icon">📄</span>
+            <span class="drop-zone-text">Drop transcript <code>.txt</code> file here</span>
+            <span class="drop-zone-or">or</span>
+            <button class="drop-zone-browse" id="browseBtn" type="button">Browse…</button>
+          </div>
+          <div class="drop-zone-ready" id="dropZoneReady" style="display:none">
+            <span class="drop-zone-icon">✓</span>
+            <span class="drop-zone-filename" id="dropZoneFilename"></span>
+            <button class="drop-zone-clear" id="dropZoneClearBtn" title="Remove file">✕</button>
+          </div>
+        </div>
+        <input type="file" id="fileInput" accept=".txt" style="display:none" />
+        <span class="form-hint warn" id="episode-warn" style="display:none"></span>
+      </div>
+
+      <!-- Row: Episode + Date -->
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="f-episode">Episode # <span class="form-optional">(from filename)</span></label>
+          <input class="form-input form-input-readonly" type="text" id="f-episode" placeholder="From filename" readonly />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-date">Date <span class="form-required">*</span></label>
+          <input class="form-input" type="date" id="f-date" />
+        </div>
+      </div>
+
+      <!-- Row: Series + Church Year -->
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="f-series">Series <span class="form-optional">(optional)</span></label>
+          <input class="form-input" type="text" id="f-series" placeholder="e.g. Autobiography" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-church-year">Church Year <span class="form-optional">(optional)</span></label>
+          <input class="form-input" type="text" id="f-church-year" placeholder="e.g. A, B, or C" />
+        </div>
+      </div>
+
+      <!-- Title -->
+      <div class="form-group">
+        <label class="form-label" for="f-title">Title <span class="form-required">*</span></label>
+        <input class="form-input" type="text" id="f-title" placeholder="e.g. The Bread of Life" />
+      </div>
+
+      <!-- Subtitle -->
+      <div class="form-group">
+        <label class="form-label" for="f-subtitle">Subtitle <span class="form-optional">(optional)</span></label>
+        <input class="form-input" type="text" id="f-subtitle" placeholder="e.g. You find what you look for." />
+      </div>
+
+      <!-- Liturgical Day -->
+      <div class="form-group">
+        <label class="form-label" for="f-liturgical">Liturgical Day <span class="form-optional">(optional)</span></label>
+        <input class="form-input" type="text" id="f-liturgical"
+               placeholder="e.g. 17th Sunday in Ordinary Time" />
+      </div>
+
+      <!-- Row: Gospel + Readings -->
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="f-gospel">Gospel <span class="form-optional">(optional)</span></label>
+          <input class="form-input" type="text" id="f-gospel" placeholder="e.g. John 6:1-15" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="f-readings">Readings <span class="form-optional">(optional)</span></label>
+          <input class="form-input" type="text" id="f-readings"
+                 placeholder="e.g. 2 Kings 4:42-44  Psalm 145" />
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label class="form-label" for="f-description">Description <span class="form-optional">(optional)</span></label>
+        <textarea class="form-input form-textarea-sm" id="f-description"
+                  placeholder="Description of the homily…" rows="2"></textarea>
+      </div>
+
+      <!-- Scriptures Referenced -->
+      <div class="form-group">
+        <label class="form-label" for="f-scriptures">Scriptures Referenced <span class="form-optional">(optional)</span></label>
+        <input class="form-input" type="text" id="f-scriptures"
+               placeholder="e.g. John 17:16-17, John 15:15" />
+      </div>
+
+    </div><!-- /.modal-body -->
+
+    <div class="modal-footer">
+      <span class="modal-error" id="modal-error"></span>
+      <button class="modal-btn modal-btn-cancel" id="modalCancelBtn">Cancel</button>
+      <button class="modal-btn modal-btn-save" id="modalSaveBtn" disabled>Save Homily</button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MAIN SEARCH UI
+════════════════════════════════════════════════════════════════ -->
+<div class="search-wrap">
+
+  <div class="search-row">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" type="search"
+             placeholder="Search titles, topics, transcripts, dates, readings…"
+             autocomplete="off" />
+      <button id="clearBtn" title="Clear">✕</button>
+    </div>
+  </div>
+
+  <div class="quick-filters">
+    <div class="qf-row">
+      <button class="qf-btn" id="qf-transcript">
+        <span class="qf-dot qf-dot-transcript"></span> Has Transcript
+      </button>
+      <button class="qf-btn" id="qf-favorites">
+        <span class="qf-dot qf-dot-favorites"></span> Favorites
+      </button>
+      <button class="qf-btn" id="qf-notes">
+        <span class="qf-dot qf-dot-notes"></span> Has Notes
+      </button>
+    </div>
+  </div>
+
+  <div class="filters" id="filterBar"></div>
+
+  <div class="meta-bar">
+    <div id="resultCount"></div>
+    <select id="sortSelect">
+      <option value="date-desc">Newest First</option>
+      <option value="date-asc">Oldest First</option>
+      <option value="episode-desc">Ep. ↓ High–Low</option>
+      <option value="episode-asc">Ep. ↑ Low–High</option>
+      <option value="relevance">Most Relevant</option>
+    </select>
+  </div>
+
+</div>
+
+<main id="results"></main>
+
+<footer class="site-footer">
+  Homily Search &nbsp;·&nbsp; v1.0
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
